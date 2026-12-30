@@ -1,9 +1,5 @@
-import React from 'react'
+import SavedList from "@/components/SavedList";
 
-const WatchLater = () => {
-  return (
-    <div>WatchLater</div>
-  )
+export default function Page() {
+  return <SavedList title="Watch later" subtitle="Videos you saved for later" skip={60} empty="No videos saved for later." clearLabel="Clear list" />;
 }
-
-export default WatchLater

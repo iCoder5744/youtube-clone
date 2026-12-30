@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { signIn } from "next-auth/react";
+import { login, register } from "@/lib/clientAuth";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -18,44 +18,10 @@ const AuthForm = ({ type = "login" }) => {
     setError("");
     setLoading(true);
 
-    try {
-      if (isLogin) {
-        // Handle login
-        const res = await signIn("credentials", {
-          email: form.email,
-          password: form.password,
-          redirect: false,
-        });
-
-        if (res.error) {
-          setError("Invalid credentials");
-          setLoading(false);
-          return;
-        }
-
-        router.push("/");
-      } else {
-        // Handle registration
-        const res = await fetch("/api/auth/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(form),
-        });
-
-        const data = await res.json();
-        
-        if (!res.ok) {
-          setError(data.message || "Registration failed");
-          setLoading(false);
-          return;
-        }
-
-        router.push("/auth/login?registered=true");
-      }
-    } catch (error) {
-      setError("An error occurred. Please try again.");
-      setLoading(false);
-    }
+    const res = isLogin ? login(form) : register(form);
+    setLoading(false);
+    if (res.error) { setError(res.error); return; }
+    router.push(isLogin ? "/" : "/auth/login?registered=true");
   };
 
   return (

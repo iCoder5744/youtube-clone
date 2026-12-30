@@ -3,7 +3,9 @@
 import { useSidebar } from '@/components/Sidebar/SidebarContext';
 import React, {useState, useRef, useEffect } from 'react';
 import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined';
-import Image from 'next/image';
+import Link from 'next/link';
+import { getVideos } from '@/data/videos';
+import SmartVideo from '@/components/SmartVideo';
 
 const categories = [
   "All", "Music", "Latest", "Recent", "Mawra Hocane", "Masala films",
@@ -11,67 +13,14 @@ const categories = [
   "Aamir Khan", "Samay Rana", "Abhay Bhasker", "Lion", "Aamir Khan"
 ];
 
-const videos = [
-  {
-    thumbnail: "/images/image-1.jpg", // Replace with actual image paths
-    title: "Build with Gemini",
-    description: "Plug Gemini into your workflow ....",
-    uploader: "Google AI for Developers",
-    views: "Sponsored"
-  },
-  {
-    thumbnail: "/images/image-2.jpg",
-    title: "Dilwale (HD) (1994) Full Hindi Movie",
-    description: "Ajay Devgn, Suniel Shetty, Raveena...",
-    uploader: "Movies Shows",
-    views: "54M views"
-  },
-  {
-    thumbnail: "/images/image-3.jpg",
-    title: "दुश्मन मिले सवेरे मगर मतलबी यार न मिले",
-    description: "dushman mile savere magar matlabi...",
-    uploader: "Shivam Pandey",
-    views: "56K views"
-  },
-  {
-    thumbnail: "/images/image-4.jpg",
-    title: "Ram Setu (HD) Full Hindi Movie",
-    description: "Akshay Kumar, Raveena...",
-    uploader: "Goldmines Bollywood",
-    views: "54M views"
-  },
-  {
-    thumbnail: "/images/image-5.jpg",
-    title: "Chase Full Movie ",
-    description: "Jack Fernaldish, lion seni .......",
-    uploader: "Block Baster",
-    views: "56K views"
-  },
-  {
-    thumbnail: "/images/image-6.jpg",
-    title: "Cradle of Faith",
-    description: "mackfornia assmina ...",
-    uploader: "Block Baster",
-    views: "56K views"
-  }
-];
-
-// // Shorts Data
-const shortsData = [
-  { id: 1, title: "Amazing wild elephant food request.#shorts...", views: "35k Views ", thumbnail: "/path/to/thumbnail1.jpg" },
-  { id: 2, title: "Lali Bali Bindiya #viralvideo...", views: "37k Views ", thumbnail: "/path/to/thumbnail2.jpg" },
-  { id: 3, title: "Truck driver Life mini vlog #truckdriver...", views: "25k Views ", thumbnail: "/path/to/thumbnail3.jpg" },
-  { id: 4, title: "King Size Fish Fry...", views: "37k Views ", thumbnail: "/path/to/thumbnail4.jpg" },
-  { id: 5, title: "Tamanna bhatiya Kolkata live...", views: "20k Views ", thumbnail: "/path/to/thumbnail5.jpg" },
-  // Add more shorts data as needed
-];
-
-
-
-
-
 const Home = () => {
   const { isOpen } = useSidebar();
+  const [videos, setVideos] = useState(null);
+  const [shorts, setShorts] = useState([]);
+  useEffect(() => {
+    getVideos(12).then(setVideos).catch(() => setVideos([]));
+    getVideos(6, true).then(setShorts).catch(() => {});
+  }, []);
   const scrollRef = useRef(null);
   const isMouseDown = useRef(false);
   const startX = useRef(0);
@@ -254,28 +203,32 @@ const Home = () => {
 
         {/* popular vedios */}
         <div className='w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4'>
-          {videos.map((video, index) => (
-            <div key={index} className='flex flex-col rounded-xl hover:shadow-md'>
+          {videos === null && Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className='animate-pulse'><div className='pb-[56.25%] bg-gray-200 rounded-xl' /><div className='h-4 bg-gray-200 rounded mt-3 w-3/4' /></div>
+          ))}
+          {videos && videos.length === 0 && <p className='text-black'>Could not load videos. Check your internet and refresh.</p>}
+          {(videos || []).map((video) => (
+            <Link key={video.id} href={`/watch/${video.id}`} className='flex flex-col rounded-xl hover:shadow-md'>
               <div className='relative pb-[56.25%]'>
                 <img
                   src={video.thumbnail}
                   alt={video.title}
                   title={video.title}
-                  className='absolute w-full h-full rounded-t-xl hover:rounded-none transition-all duration-200'
+                  className='absolute w-full h-full object-cover rounded-t-xl hover:rounded-none transition-all duration-200'
                 />
               </div>
               <div className='p-2 flex'>
-                <div className='w-12 h-12 bg-gray-300 rounded-full'></div>
+                <img src={video.avatar} alt={video.uploader} className='w-10 h-10 rounded-full object-cover bg-gray-300 shrink-0' />
                 <div className='ml-2'>
-                  <h3 className='text-sm font-bold text-black'>{video.title}</h3>
-                  <p className='text-xs text-gray-800'>{video.description}</p>
+                  <h3 className='text-sm font-bold text-black line-clamp-2'>{video.title}</h3>
+                  <p className='text-xs text-gray-800 line-clamp-1'>{video.description}</p>
                   <div className='flex flex-col'>
                     <p className='text-xs text-gray-600'>{video.uploader}</p>
-                    <p className='text-xs text-gray-500'>{video.views}</p>
+                    <p className='text-xs text-gray-500'>{video.views} · {video.date}</p>
                   </div>
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 
@@ -284,34 +237,23 @@ const Home = () => {
         <div className="w-full h-fit my-4  border overflow-hidden">
           {/* Shorts Header */}
           <div className="flex items-center mb-1">
-            <Image
-              src="/images/youtube-shorts.jpg"
-              alt="Shorts"
-              width={90}
-              height={80}
-            />
+            <img src="/images/youtube-shorts.jpg" alt="Shorts" width={90} height={80} />
           </div>
 
           {/* Shorts Container */}
-          <div className="relative w-full h-full overflow-hidden">
-            <div className="flex justify-center  gap-4 items-stretch">
-              {shortsData.slice(0, 5).map((short) => (
-                <div key={short.id} className="flex-shrink-0 grid w-[80%] sm:w-[30%] md:w-[30%] lg:w-[18%]">
-                  <div className="relative w-full aspect-[13/16] sm:aspect-[9/16] bg-gray-300 rounded-lg mb-1 overflow-hidden">
-                    <Image
-                      src={short.thumbnail}
-                      alt={short.title}
-                      layout="fill"
-                      objectFit="cover"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-y-1 justify-between h-[60px]">
-                    <p className="text-sm font-medium text-black  ">{short.title}</p>
-                    <span className="text-xs font-thin">{short.views}</span>
-                  </div>
+          <div className="flex gap-4 overflow-x-auto pb-2">
+            {shorts.map((short) => (
+              <Link key={short.id} href="/shorts" className="flex-shrink-0 w-[45%] sm:w-[30%] lg:w-[18%]">
+                <div className="relative w-full aspect-[9/16] bg-gray-300 rounded-lg mb-1 overflow-hidden">
+                  <SmartVideo sources={short.sources} poster={short.thumbnail} muted loop playsInline preload="metadata"
+                    onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
+                    onMouseLeave={(e) => e.currentTarget.pause()}
+                    className="w-full h-full object-cover" />
                 </div>
-              ))}
-            </div>
+                <p className="text-sm font-medium text-black line-clamp-2">{short.title}</p>
+                <span className="text-xs text-gray-600">{short.views}</span>
+              </Link>
+            ))}
           </div>
         </div>
 

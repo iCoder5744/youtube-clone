@@ -1,9 +1,5 @@
-import React from 'react'
+import VideoGrid from "@/components/VideoGrid";
 
-const Music = () => {
-  return (
-    <div>Music</div>
-  )
+export default function Page() {
+  return <VideoGrid title="Music" subtitle="Songs, albums and mixes" skip={40} count={16} badge={undefined} chips={['All', 'Bollywood', 'Pop', 'Lo-fi', 'Live']} />;
 }
-
-export default Music

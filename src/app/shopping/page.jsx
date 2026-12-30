@@ -1,9 +1,5 @@
-import React from 'react'
+import VideoGrid from "@/components/VideoGrid";
 
-const Shopping = () => {
-  return (
-    <div>Shopping</div>
-  )
+export default function Page() {
+  return <VideoGrid title="Shopping" subtitle="Products featured by creators" skip={110} count={16} badge={undefined} chips={['All', 'Gadgets', 'Fashion', 'Home', 'Beauty']} />;
 }
-
-export default Shopping

@@ -26,7 +26,7 @@ import {
   UnfoldLessDoubleRounded,
 } from '@mui/icons-material';
 import { useSidebar } from './Sidebar/SidebarContext';
-import { useSession, signOut } from "next-auth/react"
+import { useAuth, logout } from "@/lib/clientAuth"
 import { useRouter } from "next/navigation"
 
 const Navbar = ({
@@ -67,7 +67,7 @@ const Navbar = ({
       {
         icon: <ExitToAppIcon className='w-6 h-6' />,
         label: "Sign out",
-        onClick: () => signOut({ callbackUrl: '/auth/login' }),
+        onClick: () => { logout(); window.location.href = '/auth/login'; },
       },
     ],
     youtubeFeatures: [
@@ -109,7 +109,8 @@ const Navbar = ({
   const [isProfileDropdownVisible, setIsProfileDropdownVisible] = useState(false);
   const createDropdownRef = useRef(null);
   const profileDropdownRef = useRef(null);
-  const { data: session, status } = useSession();
+  const { user: authUser, ready } = useAuth();
+  const status = authUser ? 'authenticated' : 'unauthenticated';
   const router = useRouter();
 
   useEffect(() => {
